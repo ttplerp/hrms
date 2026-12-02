@@ -152,7 +152,7 @@
    "fieldname": "purpose",
    "fieldtype": "Select",
    "label": "Purpose",
-   "options": "Training\nInternal Recruitment\nVoluntary Resignation\nSuperannuation\nLay-off or Compulsory Retirement\nEarly Retirement Scheme\nTermination without Benefits\nDemise\nEnd of Deputation\nProbation not completed successfully\nEnd of Contract\nService Regularization\nPromotion\nStudies"
+   "options": "Training\nInternal Recruitment\nVoluntary Resignation\nSuperannuation\nLay-off or Compulsory Retirement\nEarly Retirement Scheme\nTermination without Benefits\nDemise\nEnd of Deputation\nProbation not completed successfully\nEnd of Contract\nService Regularization\nPromotion\nStudies\nContract Renewal"
   },
   {
    "fieldname": "sb_remarks",
@@ -426,7 +426,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-07-16 11:09:57.767260",
+ "modified": "2026-12-02 11:42:06.771763",
  "modified_by": "Administrator",
  "module": "HR",
  "name": "Internal Clearance",
