@@ -1,0 +1,61 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-09-17 16:50:22.439213",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "range_type",
+  "from_year",
+  "to_year",
+  "limit_amount",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "range_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Range Type",
+   "options": "\nUp To\nBetween\nAbove"
+  },
+  {
+   "fieldname": "from_year",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "From Year"
+  },
+  {
+   "fieldname": "to_year",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "To Year"
+  },
+  {
+   "fieldname": "limit_amount",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Limit Amount"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-09-21 10:40:20.742483",
+ "modified_by": "Administrator",
+ "module": "SWS",
+ "name": "SWS Loan Limit",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

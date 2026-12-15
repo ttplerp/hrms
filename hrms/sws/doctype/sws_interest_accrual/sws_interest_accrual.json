@@ -1,0 +1,148 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:LIA-{YY}-{#####}",
+ "creation": "2026-10-14 16:44:36.301406",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sws_loan",
+  "posting_date",
+  "employee",
+  "employee_name",
+  "column_break_mqudw",
+  "principal_amount",
+  "interest_amount",
+  "penalty_amount",
+  "section_break_xgvzh",
+  "sws_repayment_schedule_name",
+  "process_sws_loan_interest_accrual",
+  "company"
+ ],
+ "fields": [
+  {
+   "fieldname": "sws_loan",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "SWS Loan",
+   "options": "SWS Loan"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Posting Date"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name"
+  },
+  {
+   "fieldname": "column_break_mqudw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "principal_amount",
+   "fieldtype": "Currency",
+   "label": "Principal Amount"
+  },
+  {
+   "fieldname": "interest_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Interest Amount"
+  },
+  {
+   "fieldname": "penalty_amount",
+   "fieldtype": "Currency",
+   "label": "Penalty Amount"
+  },
+  {
+   "fieldname": "section_break_xgvzh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "sws_repayment_schedule_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "SWS Repayment Schedule Name",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "process_sws_loan_interest_accrual",
+   "fieldtype": "Link",
+   "label": "Process SWS Loan Interest Accrual",
+   "options": "Process SWS Loan Interest Accrual"
+  },
+  {
+   "fetch_from": "sws_loan.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-20 11:19:34.666270",
+ "modified_by": "Administrator",
+ "module": "SWS",
+ "name": "SWS Interest Accrual",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Administrator",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

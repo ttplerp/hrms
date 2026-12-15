@@ -1,0 +1,440 @@
+{
+ "actions": [],
+ "autoname": "format:SWSL-{YYYY}-{###}",
+ "creation": "2026-10-11 18:52:01.919350",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "p_details_section",
+  "employee",
+  "employee_name",
+  "initial_date_of_appointment",
+  "identity_card_no",
+  "grade",
+  "designation",
+  "branch",
+  "cb_pd_1",
+  "posting_date",
+  "salary_structure",
+  "years_in_service",
+  "loan_type",
+  "amount_requested",
+  "purpose_of_the_loan",
+  "sb_active_sws_details",
+  "application_type",
+  "column_break_dhqeu",
+  "existing_loan",
+  "outstanding_principal",
+  "outstanding_interest_accrued",
+  "estimated_loan_amount",
+  "is_old_loan",
+  "old_loan_id",
+  "eligibility_section",
+  "calc_eligibility",
+  "gross_salary",
+  "cb_ea_1",
+  "statutory_deductions",
+  "net_take_home_pay",
+  "take_home_pay",
+  "cb_ea_2",
+  "amount_for_loans_payment",
+  "loans_and_payments_amount",
+  "eligible_repayment_amount",
+  "sb_ea_3",
+  "get_emi_value",
+  "repayment_term",
+  "interest_rate",
+  "emi",
+  "cb_emi_1",
+  "amount_eligible_asper_service",
+  "sb_loan_recommendation",
+  "as_per_eligibility",
+  "sws_loan_amount",
+  "monthly_loan_installment",
+  "cb_lr_1",
+  "special_consideration",
+  "sc_loan_amount",
+  "consideration_remarks",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "p_details_section",
+   "fieldtype": "Section Break",
+   "label": "Loan Details"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name"
+  },
+  {
+   "fetch_from": "employee.date_of_joining",
+   "fieldname": "initial_date_of_appointment",
+   "fieldtype": "Date",
+   "label": "Initial date of appointment"
+  },
+  {
+   "fetch_from": "employee.passport_number",
+   "fieldname": "identity_card_no",
+   "fieldtype": "Data",
+   "label": "Identity card No"
+  },
+  {
+   "fetch_from": "employee.grade",
+   "fieldname": "grade",
+   "fieldtype": "Data",
+   "label": "Grade"
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation"
+  },
+  {
+   "fetch_from": "employee.branch",
+   "fieldname": "branch",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Branch"
+  },
+  {
+   "fieldname": "cb_pd_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "fieldname": "salary_structure",
+   "fieldtype": "Data",
+   "label": "Salary Structure",
+   "read_only": 1
+  },
+  {
+   "fieldname": "years_in_service",
+   "fieldtype": "Float",
+   "label": "No. of years in Service",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loan_type",
+   "fieldtype": "Link",
+   "label": "Loan Type",
+   "options": "SWS Loan Type",
+   "reqd": 1
+  },
+  {
+   "default": "0.0",
+   "description": "[max loan amount limit up to 150,000.00]",
+   "fieldname": "amount_requested",
+   "fieldtype": "Float",
+   "label": "AMOUNT REQUESTED",
+   "reqd": 1
+  },
+  {
+   "fieldname": "purpose_of_the_loan",
+   "fieldtype": "Small Text",
+   "label": "PURPOSE OF THE LOAN",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_active_sws_details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval: doc.workflow_state && ![\"Draft\", \"Submitted\"].includes(doc.workflow_state)",
+   "fieldname": "eligibility_section",
+   "fieldtype": "Tab Break",
+   "label": "Eligibility Assessment"
+  },
+  {
+   "depends_on": "eval: doc.workflow_state === 'Under Review'",
+   "fieldname": "calc_eligibility",
+   "fieldtype": "Button",
+   "label": "Calc. Eligibility"
+  },
+  {
+   "fieldname": "gross_salary",
+   "fieldtype": "Float",
+   "label": "Gross Salary"
+  },
+  {
+   "fieldname": "cb_ea_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "[GIS + SWS + PF + Health Contribution]",
+   "fieldname": "statutory_deductions",
+   "fieldtype": "Float",
+   "label": "Statutory Deductions"
+  },
+  {
+   "description": "[Gross Salary - Statutory Deductions]",
+   "fieldname": "net_take_home_pay",
+   "fieldtype": "Float",
+   "label": "Net take home pay"
+  },
+  {
+   "description": "[30% of Net take home pay]",
+   "fieldname": "take_home_pay",
+   "fieldtype": "Float",
+   "label": "30% take home pay"
+  },
+  {
+   "fieldname": "cb_ea_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "[70% of Net take home pay]",
+   "fieldname": "amount_for_loans_payment",
+   "fieldtype": "Float",
+   "label": "70% salary for Loans"
+  },
+  {
+   "description": "[Salary Advances + Financial Institution Loan]",
+   "fieldname": "loans_and_payments_amount",
+   "fieldtype": "Float",
+   "label": "Other loans and Advance Payments"
+  },
+  {
+   "description": "[70% salary for Loans - Other loans and Advance Payments]",
+   "fieldname": "eligible_repayment_amount",
+   "fieldtype": "Float",
+   "label": "Net Salary eligible for SWS Loan repayment"
+  },
+  {
+   "depends_on": "eval: doc.workflow_state && ![\"Draft\", \"Submitted\"].includes(doc.workflow_state)",
+   "fieldname": "sb_ea_3",
+   "fieldtype": "Section Break",
+   "label": "EMI"
+  },
+  {
+   "depends_on": "eval: doc.workflow_state === 'Under Review'",
+   "fieldname": "get_emi_value",
+   "fieldtype": "Button",
+   "label": "Calc. EMI"
+  },
+  {
+   "fieldname": "repayment_term",
+   "fieldtype": "Int",
+   "label": "Repayment Term (months)"
+  },
+  {
+   "fieldname": "interest_rate",
+   "fieldtype": "Percent",
+   "label": "Interest Rate (%)"
+  },
+  {
+   "fieldname": "emi",
+   "fieldtype": "Float",
+   "label": "Equated Monthly Installment for the proposed loan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_emi_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amount_eligible_asper_service",
+   "fieldtype": "Float",
+   "label": "SWS Loan amount eligible as per No. of service",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval: doc.workflow_state && ![\"Draft\", \"Submitted\"].includes(doc.workflow_state)",
+   "fieldname": "sb_loan_recommendation",
+   "fieldtype": "Section Break",
+   "label": "Loan Recommendation/Approval"
+  },
+  {
+   "fieldname": "sws_loan_amount",
+   "fieldtype": "Float",
+   "label": "Recommended SWS Loan Amount"
+  },
+  {
+   "fieldname": "monthly_loan_installment",
+   "fieldtype": "Float",
+   "label": "Monthly loan Installment"
+  },
+  {
+   "fieldname": "cb_lr_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.workflow_state == \"Verified\" || doc.workflow_state == \"Ready For Disbursement\";",
+   "fieldname": "special_consideration",
+   "fieldtype": "Check",
+   "label": "Special consideration given",
+   "read_only_depends_on": "eval:doc.workflow_state != \"Verified\";"
+  },
+  {
+   "depends_on": "eval: doc.special_consideration",
+   "fieldname": "consideration_remarks",
+   "fieldtype": "Small Text",
+   "label": "Consideration Remarks",
+   "mandatory_depends_on": "eval: doc.special_consideration"
+  },
+  {
+   "default": "New",
+   "fieldname": "application_type",
+   "fieldtype": "Select",
+   "label": "Application Type",
+   "options": "New\nRefinance"
+  },
+  {
+   "fieldname": "column_break_dhqeu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval: doc.application_type == 'Refinance'",
+   "fieldname": "outstanding_principal",
+   "fieldtype": "Currency",
+   "label": "Outstanding Principal",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval: doc.application_type == 'Refinance'",
+   "fieldname": "outstanding_interest_accrued",
+   "fieldtype": "Currency",
+   "label": "Outstanding Interest Accrued",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval: doc.application_type == 'Refinance'",
+   "description": "[AMOUNT REQUESTED - Outstanding Principal + Outstanding Interest Accrued]",
+   "fieldname": "estimated_loan_amount",
+   "fieldtype": "Currency",
+   "label": "Estimated Amount after Adjustment",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Loan migrated from old System",
+   "fieldname": "is_old_loan",
+   "fieldtype": "Check",
+   "label": "Is Old Loan"
+  },
+  {
+   "depends_on": "eval: doc.is_old_loan",
+   "fieldname": "old_loan_id",
+   "fieldtype": "Data",
+   "label": "Old Loan ID"
+  },
+  {
+   "fieldname": "existing_loan",
+   "fieldtype": "Data",
+   "label": "Existing Loan",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "SWS Loan Application",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sc_loan_amount",
+   "fieldtype": "Currency",
+   "label": "Special Consideration Loan Amount",
+   "mandatory_depends_on": "eval:doc.special_consideration == 1;",
+   "read_only_depends_on": "eval:doc.special_consideration == 0;"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.workflow_state == \"Verified\" || doc.workflow_state == \"Ready For Disbursement\";",
+   "fieldname": "as_per_eligibility",
+   "fieldtype": "Check",
+   "label": "As Per Eligibility"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-07 15:29:48.579139",
+ "modified_by": "Administrator",
+ "module": "SWS",
+ "name": "SWS Loan Application",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Administrator",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

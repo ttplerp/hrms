@@ -1,0 +1,135 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:loan_type",
+ "creation": "2026-09-21 09:46:45.345694",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "loan_type",
+  "tenure",
+  "interest_rate",
+  "column_break_lsrwl",
+  "penalty_rate",
+  "penalty_account",
+  "loan_account",
+  "interest_account",
+  "salary_component",
+  "interest_receivable",
+  "section_break_q42j9",
+  "loan_details"
+ ],
+ "fields": [
+  {
+   "fieldname": "loan_type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Loan Type",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tenure",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Tenure (Year)"
+  },
+  {
+   "fieldname": "interest_rate",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Interest Rate"
+  },
+  {
+   "fieldname": "column_break_lsrwl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "penalty_rate",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "label": "Penalty Rate"
+  },
+  {
+   "fieldname": "section_break_q42j9",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "loan_details",
+   "fieldtype": "Table",
+   "label": "Loan Details",
+   "options": "SWS Loan Limit"
+  },
+  {
+   "fieldname": "penalty_account",
+   "fieldtype": "Link",
+   "label": "Penalty Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "loan_account",
+   "fieldtype": "Link",
+   "label": "Loan Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "interest_account",
+   "fieldtype": "Link",
+   "label": "Interest Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "salary_component",
+   "fieldtype": "Link",
+   "label": "Salary Component",
+   "options": "Salary Component"
+  },
+  {
+   "fieldname": "interest_receivable",
+   "fieldtype": "Link",
+   "label": "Interest Receivable",
+   "options": "Account"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-02 11:43:31.131086",
+ "modified_by": "Administrator",
+ "module": "SWS",
+ "name": "SWS Loan Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "SWS Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
