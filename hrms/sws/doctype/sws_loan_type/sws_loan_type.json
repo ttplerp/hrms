@@ -9,6 +9,7 @@
  "engine": "InnoDB",
  "field_order": [
   "loan_type",
+  "default",
   "tenure",
   "interest_rate",
   "column_break_lsrwl",
@@ -93,11 +94,17 @@
    "fieldtype": "Link",
    "label": "Interest Receivable",
    "options": "Account"
+  },
+  {
+   "default": "0",
+   "fieldname": "default",
+   "fieldtype": "Check",
+   "label": "Default"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-02 11:43:31.131086",
+ "modified": "2026-12-15 16:20:36.010043",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan Type",

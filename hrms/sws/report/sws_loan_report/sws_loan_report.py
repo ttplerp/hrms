@@ -23,6 +23,9 @@ def get_columns(data):
 		_("Designation") + ":Link/Designation:120",
 		_("Account No") + ":Data:140",
 		_("EMI Amount") + ":Currency:140",
+		_("Start Date") + ":Date:100",
+		_("Expiry Date") + ":Date:100",
+		_("Remaining Month(s)") + ":Data:80",
 		_("Loan Sanction Amount") + ":Currency:140",
 		_("Principal Outstanding Amount") + ":Currency:140",
 		_("Interest Amount") + ":Currency:140",
@@ -34,7 +37,7 @@ def get_columns(data):
 		_("Division") + ":Link/Division:120",
 		_("Section") + ":Link/Section:120",
 		_("Year") + ":Data:80",
-		_("Month") + ":Data:80"
+		_("Month") + ":Data:80",
 	]
 	return columns
 
@@ -43,7 +46,13 @@ def get_data(filters):
 
 	data = frappe.db.sql("""
 		select t4.employee, t4.employee_name, e.designation,
-			t4.name, t4.emi, t4.loan_amount, t5.principal_amount, t5.interest_amount, t5.principal_amount+t5.interest_amount,
+			t4.name, t4.emi,
+			case when t4.is_old_loan = 0
+			then t4.sanction_date
+			else t4.posting_date end,
+			t4.expiry_date,
+			TIMESTAMPDIFF(MONTH, t5.payment_date, t4.expiry_date)+1,
+			t4.loan_amount, t5.principal_amount, t5.interest_amount, t5.principal_amount+t5.interest_amount,
 			t4.company, t4.cost_center, e.branch, e.department, e.division, e.section,
 			year(t5.payment_date), month(t5.payment_date)
 		from  `tabSWS Loan` t4, `tabSWS Repayment Schedule` t5, `tabEmployee` e

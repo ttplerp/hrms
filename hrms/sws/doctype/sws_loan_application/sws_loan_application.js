@@ -13,7 +13,7 @@ frappe.ui.form.on('SWS Loan Application', {
 		else{
 			message = "Are you sure?"
 		}
-		
+
 		let action = frm.selected_workflow_action;
 
 		// Show confirmation only for Submit
@@ -31,10 +31,26 @@ frappe.ui.form.on('SWS Loan Application', {
 			);
 		});
     },
-	refresh: function(frm) {
+    refresh: function (frm) {
+      frappe.call({
+          method: "get_default_loan_type",
+          doc: frm.doc,
+          callback: function (r) {
+              frm.set_value("loan_type", r.message)
+              frm.refresh_fields()
+          }
+      })
+      if (frm.doc.workflow_state == "Submitted" && frm.doc.existing_loan) {
+        frm.add_custom_button(__('Existing SWS Loan'), function () {
+				frappe.route_options = {
+					"SWS Loan.name": frm.doc.existing_loan,
+				};
+				frappe.set_route("List", "SWS Loan");
+			}, __("View"));
+      }
 		frm.add_fetch("employee", "company", "company");
 		// has_role cond. used to avoid pop-up message on Permission error when normal role opens the loan application
-		if (frm.doc.workflow_state == "Ready For Disbursement" && frappe.user.has_role(["SWS Member Secretary"])) {
+		if (frm.doc.workflow_state == "Ready For Disbursement" && frappe.user.has_role(["SWS Member Secretary"]) && frm.doc.application_type != "Closure") {
 		// if (frm.doc.workflow_state == "Draft") {
 			frappe.db.get_value("SWS Loan", {"loan_application": frm.doc.name, "docstatus": 1}, "name", (r) => {
 				if (Object.keys(r).length === 0) {
@@ -72,8 +88,9 @@ frappe.ui.form.on('SWS Loan Application', {
 		if (frm.is_new() || frm.doc.workflow_state == "Draft") {
 			frm.events.set_editable(frm, 0);
 		}
-	},
-	setup(frm) {
+    },
+
+  setup(frm) {
 		if(frm.doc.docstatus < 1){
 			const dashboard = frm.dashboard;
 			const originalAfterRefresh = dashboard.after_refresh.bind(dashboard);
@@ -110,7 +127,7 @@ frappe.ui.form.on('SWS Loan Application', {
 		// let nowDate = (new Date()).toISOString().split('T')[0];;
 		// console.log('The date: ', nowDate)
 		// console.log('The date: ', frm.doc.initial_date_of_appointment)
-		
+
 		// if (!frm.doc.initial_date_of_appointment) return
 		// frappe.call({
 		// 	method: "calculate_years_between_dates",
@@ -144,7 +161,7 @@ frappe.ui.form.on('SWS Loan Application', {
 					frm.refresh_field("outstanding_interest_accrued");
 					frm.refresh_field("estimated_loan_amount");
 				}
-				
+
 			}
 		});
 	},
@@ -214,7 +231,7 @@ frappe.ui.form.on('SWS Loan Application', {
 			frm.set_value("monthly_loan_installment", 0);
 			return;
 		}
-		
+
 		frappe.call({
 			method: "get_emi_value",
 			doc: frm.doc,
@@ -241,7 +258,7 @@ frappe.ui.form.on('SWS Loan Application', {
 				if(r.message){
 					let data = r.message;
 					frm.set_value("monthly_loan_installment", data['emi_amount']);
-					frm.refresh_field("monthly_loan_installment");	
+					frm.refresh_field("monthly_loan_installment");
 				}
 			}
 		});
@@ -257,12 +274,12 @@ frappe.ui.form.on('SWS Loan Application', {
 					if(r.message){
 						let data = r.message;
 						frm.set_value("monthly_loan_installment", data['emi_amount']);
-						frm.refresh_field("monthly_loan_installment");	
+						frm.refresh_field("monthly_loan_installment");
 					}
 				}
 			});
 		}
-		
+
 	},
 	special_consideration: function(frm) {
 		if(frm.doc.special_consideration == 1){
@@ -278,12 +295,12 @@ frappe.ui.form.on('SWS Loan Application', {
 					if(r.message){
 						let data = r.message;
 						frm.set_value("monthly_loan_installment", data['emi_amount']);
-						frm.refresh_field("monthly_loan_installment");	
+						frm.refresh_field("monthly_loan_installment");
 					}
 				}
 			});
 		}
-		
+
 	},
 	// get_basic_details: function(frm) {
 	// 	frappe.call({

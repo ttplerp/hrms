@@ -19,8 +19,10 @@
   "closing_reason",
   "closing_date",
   "days",
+  "cb_03",
   "outstanding_principal_amount",
   "outstanding_interest_amount",
+  "payoff_amount",
   "sb_references",
   "sws_loan_id",
   "cb_02",
@@ -150,13 +152,23 @@
    "fieldtype": "Data",
    "label": "Journal Entry",
    "read_only": 1
+  },
+  {
+   "fieldname": "payoff_amount",
+   "fieldtype": "Currency",
+   "label": "Payoff Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_03",
+   "fieldtype": "Column Break"
   }
  ],
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-07 15:16:40.385250",
+ "modified": "2026-12-16 11:18:13.063121",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan Closure",

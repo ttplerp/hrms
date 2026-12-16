@@ -7,6 +7,7 @@ frappe.listview_settings["SWS Loan"] = {
 			"Closed": "red",
 			"Refinanced": "orange",
 			"Closure Requested": "red",
+			"Draft": "gray",
 		};
 		return [__(doc.status), status_color[doc.status], "status,=," + doc.status];
 	}

@@ -3,7 +3,7 @@
 
 frappe.ui.form.on('SWS Loan', {
 	refresh: function(frm) {
-		if (frm.doc.docstatus == 1 && frappe.user.has_role(["SWS Member Secretary"]) && (frm.doc.status != "Closed")) {
+		if (frm.doc.docstatus == 1 && frappe.user.has_role(["SWS Member Secretary"]) && (frm.doc.status != "Closed") && frm.doc.closure_application_submitted) {
 		// if (frm.doc.workflow_state == "Draft") {
 			frm.add_custom_button("Close SWS Loan", function() {
 				// make_accounting_entry(frm);
@@ -123,7 +123,6 @@ frappe.ui.form.on('SWS Loan', {
 					primary_action(values) {
 						// Close the dialog box
 						d.hide();
-
 						// Pass the dialog field values via args to open_mapped_doc
 						frappe.model.open_mapped_doc({
 							method: 'hrms.sws.doctype.sws_loan.sws_loan.close_loan',
@@ -131,7 +130,8 @@ frappe.ui.form.on('SWS Loan', {
 							args: {
 								closing_reason: values.closing_reason,
 								closing_date: values.closing_date,
-								interest_amount: values.interest_amount,
+                interest_amount: values.interest_amount,
+                outstanding_principal: values.outstanding_principal,
 								days: values.days
 							}
 						});

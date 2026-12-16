@@ -42,6 +42,7 @@
   "cost_center",
   "salary_component",
   "journal_entry",
+  "closure_application_submitted",
   "amended_from",
   "column_break_hojbz",
   "total_interest_payable",
@@ -240,11 +241,12 @@
    "read_only": 1
   },
   {
+   "default": "Draft",
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
    "no_copy": 1,
-   "options": "\nDisbursed\nClosed\nRefinanced\nClosure Requested",
+   "options": "Draft\nDisbursed\nClosed\nRefinanced\nClosure Requested",
    "read_only": 1
   },
   {
@@ -282,12 +284,20 @@
    "label": "Opening Principal Amount",
    "mandatory_depends_on": "eval:doc.is_old_loan == 1;",
    "precision": "2"
+  },
+  {
+   "default": "0",
+   "fieldname": "closure_application_submitted",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Closure Application Submitted",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-15 12:12:34.323434",
+ "modified": "2026-12-15 16:54:48.689884",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan",

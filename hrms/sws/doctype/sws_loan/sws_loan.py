@@ -59,6 +59,8 @@ class SWSLoan(AccountsController):
 	def set_missing_values(self):
 		if not self.salary_component:
 			self.salary_component = frappe.db.get_value("SWS Loan Type", self.loan_type, "salary_component")
+		if self.docstatus == 0 and (not self.status or self.status == ""):
+		    self.status = "Draft"
 
 	def update_loan_status(self):
 		frappe.db.set_value(
@@ -441,6 +443,7 @@ def close_loan(source_name, target_doc=None, submit=0):
 	closing_date = frappe.flags.args.get('closing_date')
 	days = frappe.flags.args.get('days')
 	interest_amount = frappe.flags.args.get('interest_amount')
+	outstanding_principal = frappe.flags.args.get('outstanding_principal')
 	def update_accounts(source_doc, target_doc, source_parent):
 		account_details = frappe.get_all(
 			"SWS Loan Type",
@@ -464,7 +467,11 @@ def close_loan(source_name, target_doc=None, submit=0):
 		# target_doc.interest_income_account = account_details.interest_income_account
 		# target_doc.penalty_income_account = account_details.penalty_income_account
 		target_doc.loan_application = source_name
-		target_doc.outstanding_principal_amount = source_doc.loan_amount if frappe.db.get_value("SWS Loan Application", source_doc.loan_application, "special_consideration") == 0 else frappe.db.get_value("SWS Loan Application", source_doc.loan_application, "sc_loan_amount")
+		if source_doc.is_old_loan == 0:
+			target_doc.outstanding_principal_amount = source_doc.loan_amount if frappe.db.get_value("SWS Loan Application", source_doc.loan_application, "special_consideration") == 0 else frappe.db.get_value("SWS Loan Application", source_doc.loan_application, "sc_loan_amount")
+		else:
+			target_doc.outstanding_principal_amount = flt(outstanding_principal,2)
+		target_doc.payoff_amount = flt(outstanding_principal+interest_amount,2)
 		# target_doc.emi = source_doc.monthly_loan_installment
 		# target_doc.posting_date = nowdate()
 		target_doc.employee = source_doc.employee
@@ -482,13 +489,6 @@ def close_loan(source_name, target_doc=None, submit=0):
 		{
 			"SWS Loan": {
 				"doctype": "SWS Loan Closure",
-				"field_map": {
-					# "application_type": "application_type",
-					# "existing_loan": "existing_loan",
-					"outstanding_principal": "outstanding_principal",
-					"outstanding_interest_accrued": "outstanding_interest_accrued",
-					"estimated_loan_amount": "new_loan_amount",
-				},
 				"validation": {"docstatus": ["=", 1]},
 				"postprocess": update_accounts,
 			}
