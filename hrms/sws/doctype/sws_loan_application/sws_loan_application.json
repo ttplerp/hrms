@@ -299,7 +299,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Application Type",
-   "options": "New\nRefinance\nClosure"
+   "options": "New\nClosure"
   },
   {
    "fieldname": "column_break_dhqeu",
@@ -378,7 +378,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-16 10:26:40.152157",
+ "modified": "2026-12-21 10:07:41.006026",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan Application",
