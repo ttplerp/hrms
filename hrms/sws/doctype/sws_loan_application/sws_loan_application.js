@@ -5,10 +5,10 @@ frappe.ui.form.on('SWS Loan Application', {
 	before_workflow_action: function(frm) {
 		var message = "";
 		if(frm.doc.as_per_eligibility == 1 && frm.doc.special_consideration == 1){
-			frappe.throw("Approval cannot be based on both Special Consideration and Eligibility.")
+			frappe.throw("Approval cannot be based on both <b>Special Consideration</b> and <b>Eligibility</b>.")
 		}
 		if((frm.doc.amount_requested != frm.doc.sws_loan_amount) && frm.doc.special_consideration == 0){
-			message = "Approve eligible amount only and decline request for special consideration?"
+			message = "Approve eligible amount only."
 		}
 		else{
 			message = "Are you sure?"
