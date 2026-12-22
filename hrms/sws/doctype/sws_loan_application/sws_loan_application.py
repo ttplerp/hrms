@@ -53,7 +53,7 @@ class SWSLoanApplication(Document):
     def check_special_consideration(self):
         if self.special_consideration == 1 and not self.special_attachment:
             frappe.throw("Please attach document for special consideration")
-        elif self.consideration == 0 and self.check_special_consideration:
+        elif self.special_consideration == 0 and self.special_attachment:
             frappe.throw("Please remove attachment if special consideration is not granted")
 
     def workflow_action(self):
