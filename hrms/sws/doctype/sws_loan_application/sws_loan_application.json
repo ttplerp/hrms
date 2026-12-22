@@ -56,6 +56,7 @@
   "cb_lr_1",
   "special_consideration",
   "sc_loan_amount",
+  "special_attachment",
   "consideration_remarks",
   "amended_from"
  ],
@@ -373,12 +374,17 @@
    "fieldname": "as_per_eligibility",
    "fieldtype": "Check",
    "label": "As Per Eligibility"
+  },
+  {
+   "fieldname": "special_attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment for Special Consideration"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-21 10:07:41.006026",
+ "modified": "2026-12-21 15:44:59.292783",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan Application",

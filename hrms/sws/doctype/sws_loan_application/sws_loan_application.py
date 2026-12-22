@@ -14,9 +14,10 @@ from frappe.model.mapper import get_mapped_doc
 class SWSLoanApplication(Document):
     def validate(self):
         self.validate_sws_loan_exist()
-
         self.get_missing_details()
         self.validate_data()
+        if self.workflow_state == "Draft":
+	        self.check_special_consideration()
         # self.get_all_details()
         # self.update_status()
         self.workflow_action()
@@ -48,6 +49,12 @@ class SWSLoanApplication(Document):
         if not self.salary_structure:
             ss = frappe.get_value("Salary Structure", {"employee": self.employee, "is_active": "Yes"}, "name")
             self.salary_structure = ss
+
+    def check_special_consideration(self):
+        if self.special_consideration == 1 and not self.special_attachment:
+            frappe.throw("Please attach document for special consideration")
+        elif self.consideration == 0 and self.check_special_consideration:
+            frappe.throw("Please remove attachment if special consideration is not granted")
 
     def workflow_action(self):
         action = frappe.request.form.get("action")
@@ -189,6 +196,28 @@ class SWSLoanApplication(Document):
 
     @frappe.whitelist()
     def set_emi_details(self):
+        years_in_service = flt(self.years_in_service)
+
+        repayment_term = flt(frappe.get_value("SWS Loan Type", self.loan_type, "tenure")) * 12
+        interest_rate = flt(frappe.get_value("SWS Loan Type", self.loan_type, "interest_rate"))
+
+        eligible_loan_amount = 0
+        for d in frappe.get_all("SWS Loan Limit", filters={"parent": self.loan_type}, fields=["*"]):
+            if flt(years_in_service) <= flt(d.to_year) and flt(d.from_year) == 0:
+                eligible_loan_amount = flt(d.limit_amount)
+            elif flt(years_in_service) >= flt(d.from_year) and flt(years_in_service) <= flt(d.to_year):
+                eligible_loan_amount = flt(d.limit_amount)
+            elif flt(years_in_service) >= flt(d.from_year) and flt(d.to_year) == 0:
+                eligible_loan_amount = flt(d.limit_amount)
+
+        return {
+            "amount_eligible_asper_service": eligible_loan_amount,
+            "repayment_term": repayment_term,
+            "interest_rate": interest_rate
+        }
+
+    @frappe.whitelist()
+    def get_eligible_amount(self):
         years_in_service = flt(self.years_in_service)
 
         repayment_term = flt(frappe.get_value("SWS Loan Type", self.loan_type, "tenure")) * 12
