@@ -196,6 +196,7 @@ class PromotionEntry(Document):
 			self.append('employees', d)
 
 		self.number_of_employees = len(employees)
+		self.save()
 
 	def get_filter_condition(self):
 		self.check_mandatory()

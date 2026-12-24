@@ -20,6 +20,7 @@ class LeaveEncashment(Document):
 		set_employee_name(self)
 		validate_active_employee(self.employee)
 		self.get_leave_details_for_encashment()
+		self.check_leave_period()
 		self.check_duplicate_entry()
 		if not self.encashment_date:
 			self.encashment_date = getdate(nowdate())
@@ -119,7 +120,23 @@ class LeaveEncashment(Document):
 		frequency = frappe.db.get_value("Employee Group",employee_grp,"encashment_frequency")
 		
 		if flt(count) >= flt(frequency):
-			frappe.throw("You had already Encash {} time for leave period {}".format(frappe.bold(count), frappe.bold(self.leave_period)))
+			frappe.throw("You had already Encashed for leave period {}".format(frappe.bold(self.leave_period)))
+
+	def check_leave_period(self):
+		leave_period = frappe.db.get_value(
+			"Leave Period",
+			{"name": self.leave_period},
+			["from_date", "to_date"],
+			as_dict=True
+		)
+
+		current_date = getdate(today())
+
+		if leave_period:
+			if not (
+				getdate(leave_period.from_date) <= current_date <= getdate(leave_period.to_date)
+			):
+				frappe.throw("Current date does not fall within the Leave Period.")
 
 	@frappe.whitelist()
 	def get_leave_details_for_encashment(self):

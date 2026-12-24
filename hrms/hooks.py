@@ -171,6 +171,9 @@ doc_events = {
 		"on_update": "hrms.overrides.employee_master.update_approver_role",
 		"on_trash": "hrms.overrides.employee_master.update_employee_transfer",
 	},
+	"File": {
+        "before_insert": "erpnext.file_security.validate_uploaded_file"
+    },
 }
 
 # Scheduled Tasks

@@ -15,6 +15,7 @@ from erpnext.accounts.general_ledger import make_gl_entries
 from erpnext.controllers.accounts_controller import AccountsController
 from erpnext.custom_workflow import validate_workflow_states, notify_workflow_states
 from datetime import datetime
+from frappe.model.workflow import apply_workflow
 
 class TravelRequest(AccountsController):
 	def validate(self):
@@ -42,10 +43,15 @@ class TravelRequest(AccountsController):
 		self.check_leave_applications()
 		self.check_date_overlap()
 		self.check_duplicate_requests()
+		action = frappe.form_dict.get("action")
+		if (action == "Apply" and self.workflow_state == "Waiting for Verification" and self.has_value_changed("workflow_state")):
+			self.make_employee_advance()
+		if (action == "Reapply" and self.workflow_state == "Waiting for Verification" and self.has_value_changed("workflow_state")):
+			self.update_employee_advance()
 		
 	def on_submit(self):
 		self.check_date()
-		self.make_employee_advance()
+		# self.make_employee_advance()
 		self.post_expense_claim()
 		notify_workflow_states(self)
 
@@ -54,7 +60,7 @@ class TravelRequest(AccountsController):
 
 	def validate_advance_amount(self):
 		if flt(self.advance_amount) > flt(self.total_travel_amount) * flt(0.9):
-			frappe.msgprint("Advance amount cannot be greater than 90% of the <b>Total Travel Amount</b>",title="Excess Advance Amount",indicator="red",raise_exception=True)
+			frappe.throw("Advance amount cannot be greater than 90% of the <b>Total Travel Amount</b>",title="Excess Advance Amount",indicator="red",raise_exception=True)
 		elif flt(self.advance_amount) <= 0 and self.need_advance == 1:
 			frappe.throw("Advance amount cannot be: {}".format(self.advance_amount))
 
@@ -230,8 +236,32 @@ class TravelRequest(AccountsController):
 			item.total_claim = flt(item.amount)+flt(item.mileage_amount)+flt(item.fare_amount)+flt(item.entertainment_amount)+flt(item.hotel_charges_amount)
 
 	def make_employee_advance(self):
-		if cint(self.need_advance) and flt(self.advance_amount) > 0:
+		if cint(self.need_advance) == 1 and flt(self.advance_amount) > 0:
 			self.make_advance_payment()
+
+	def update_employee_advance(self):
+		if cint(self.need_advance) == 1 and flt(self.advance_amount) > 0:
+			docs = frappe.get_all(
+				"Employee Advance",
+				filters={
+					"reference": self.name, "workflow_state": ["!=", "Cancelled"]
+				},
+				fields=["workflow_state", "name", "advance_amount", "pending_amount"],
+				limit=1
+			)
+			
+			if docs and docs[0].workflow_state not in ["Approved", "Cancelled"]:
+				doc = frappe.get_doc("Employee Advance", docs[0].name)
+				doc.advance_amount = self.advance_amount
+				doc.pending_amount = self.advance_amount
+				doc.save()
+				frappe.msgprint(
+					f"Employee Advance {doc.name} updated successfully."
+				)
+			elif docs and docs[0].workflow_state in ["Approved"]:
+				frappe.throw("Employee Advance {0} is Approved. Please cancel the advance or create a new travel request".format(docs[0].name, docs[0].workflow_state))
+			else:
+				self.make_employee_advance()
 
 	@frappe.whitelist()
 	def make_advance_payment(self):
@@ -252,7 +282,13 @@ class TravelRequest(AccountsController):
 		doc.return_amount 	= 0
 		doc.exchange_rate 	= 1
 		doc.advance_account = default_employee_advance_account
-		return doc
+		doc.deduction_month = "NULL"
+		doc.workflow_state = "Draft"
+		doc.save()
+		apply_workflow(doc, "Apply")
+		frappe.msgprint(
+			f"Employee Advance {doc.name} created successfully."
+		)
 	
 	def post_expense_claim(self):
 		default_payable_account = frappe.get_cached_value("Company", self.company, "default_expense_claim_payable_account")

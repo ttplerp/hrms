@@ -37,7 +37,7 @@ class EmployeeSeparationClearance(Document):
 	def check_signatures(self):
 		if self.supervisor_clearance == 0:
 			frappe.throw("Supervisor has not granted clearance.")
-		if not self.ada_clearance:
+		if self.ada_clearance == 0:
 			frappe.throw(_("Asset has not granted clearance."))
 		if self.afd_clearance == 0:
 			frappe.throw("Accounts & Finance Division has not granted clearance.")

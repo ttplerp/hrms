@@ -5,18 +5,18 @@ cur_frm.add_fetch("employee", "grade", "grade")
 
 frappe.ui.form.on('Travel Request', {
 	refresh: function(frm){
-		if (frm.doc.docstatus === 0 && frm.doc.workflow_state == 'Verified By Supervisor' && !frm.doc.__islocal && cint(frm.doc.need_advance) == 1) {
-			cur_frm.add_custom_button('Request Advance', function() {
-				return frappe.call({
-					method: "make_advance_payment",
-					doc:frm.doc,
-					callback: function(r) {
-						var doclist = frappe.model.sync(r.message);
-						frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
-					}
-				});
-			});
-		}
+		// if (frm.doc.docstatus === 0 && frm.doc.workflow_state == 'Verified By Supervisor' && !frm.doc.__islocal && cint(frm.doc.need_advance) == 1) {
+		// 	cur_frm.add_custom_button('Request Advance', function() {
+		// 		return frappe.call({
+		// 			method: "make_advance_payment",
+		// 			doc:frm.doc,
+		// 			callback: function(r) {
+		// 				var doclist = frappe.model.sync(r.message);
+		// 				frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
+		// 			}
+		// 		});
+		// 	});
+		// }
 		// if (frm.doc.workflow_state == 'Draft') {
 		// 	frm.add_custom_button(__('Notify Employee'), function(){
 		// 		return frappe.call({
@@ -125,7 +125,10 @@ frappe.ui.form.on("Travel Itinerary", {
 	},
 	"no_days_actual":function(frm, cdt,cdn){
 		update_amount(frm,cdt, cdn);
-	}
+	},
+	"mode_of_travel": function(frm, cdt, cdn){
+		update_fields(frm, cdt, cdn);
+	},
 
 }); 
 
@@ -138,6 +141,16 @@ var update_total = function(frm,cdt, cdn){
 	}else{
 		total=0;
 	}
+}
+
+var update_fields = function(frm,cdt, cdn){
+	// Promise.all([
+	frappe.model.set_value(cdt, cdn, "fare_amount", 0),
+	frappe.model.set_value(cdt, cdn, "distance", 0),
+	frappe.model.set_value(cdt, cdn, "mileage_rate", ""),
+	frappe.model.set_value(cdt, cdn, "amount", 0),
+	frappe.model.set_value(cdt, cdn, "mileage_amount", 0),
+	frappe.model.set_value(cdt, cdn, "total_claim", 0)
 }
 
 var update_amount = function(frm, cdt, cdn){
