@@ -21,6 +21,7 @@
   "salary_structure",
   "years_in_service",
   "loan_type",
+  "repayment_term_years",
   "amount_requested",
   "purpose_of_the_loan",
   "sb_active_sws_details",
@@ -379,12 +380,17 @@
    "fieldname": "special_attachment",
    "fieldtype": "Attach",
    "label": "Attachment for Special Consideration"
+  },
+  {
+   "fieldname": "repayment_term_years",
+   "fieldtype": "Data",
+   "label": "Repayment Term(Years)"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-21 15:44:59.292783",
+ "modified": "2026-12-23 09:35:40.166034",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan Application",

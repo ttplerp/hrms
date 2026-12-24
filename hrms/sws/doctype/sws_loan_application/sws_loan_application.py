@@ -10,6 +10,7 @@ from frappe.query_builder import AliasedQuery, Criterion, Table
 from frappe.query_builder.utils import DocType
 from frappe.utils import flt,nowdate,date_diff,getdate, get_last_day, add_days, add_months
 from frappe.model.mapper import get_mapped_doc
+# from erpnext.custom_workflow import notify_workflow_states
 
 class SWSLoanApplication(Document):
     def validate(self):
@@ -21,10 +22,13 @@ class SWSLoanApplication(Document):
         # self.get_all_details()
         # self.update_status()
         self.workflow_action()
+        # if self.docstatus != 1:
+        #     notify_workflow_states(self)
 
     def on_cancel(self):
         if self.application_type == "Closure" and self.existing_loan:
             frappe.db.set_value("SWS Loan", self.existing_loan, "closure_application_submitted", 0);
+        # notify_workflow_states(self)
     def on_submit(self):
         for d in ('sws_loan_amount', 'monthly_loan_installment'):
             if not self.get(d) and self.application_type != "Closure":
@@ -35,6 +39,7 @@ class SWSLoanApplication(Document):
             frappe.db.set_value("SWS Loan", self.existing_loan, "closure_application_submitted", 1);
         # if flt(self.amount_requested) != flt(self.sws_loan_amount) and self.as_per_eligibility == 1:
         #     frappe.throw("Eligible SWS Loan Amount and Requested SWS Loan Amount does not match. Please check again.")
+        notify_workflow_states(self)
 
 
     # def update_status(self):
@@ -197,8 +202,12 @@ class SWSLoanApplication(Document):
     @frappe.whitelist()
     def set_emi_details(self):
         years_in_service = flt(self.years_in_service)
-
-        repayment_term = flt(frappe.get_value("SWS Loan Type", self.loan_type, "tenure")) * 12
+        tenure = flt(frappe.get_value("SWS Loan Type", self.loan_type, "tenure"))
+        term_years = flt(self.repayment_term_years)
+        # use the loan type's tenure when no term is given or the given term exceeds it
+        if not term_years or term_years > tenure:
+            term_years = tenure
+        repayment_term = term_years * 12
         interest_rate = flt(frappe.get_value("SWS Loan Type", self.loan_type, "interest_rate"))
 
         eligible_loan_amount = 0

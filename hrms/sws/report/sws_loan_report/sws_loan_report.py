@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import get_last_day
+from frappe.utils import cint, date_diff, flt, get_last_day, getdate
 
 
 def execute(filters=None):
@@ -21,7 +21,7 @@ def get_columns(data):
 		_("Employee") + ":Link/Employee:80",
 		_("Employee Name") + ":Data:140",
 		_("Designation") + ":Link/Designation:120",
-		_("Account No") + ":Data:140",
+		_("Loan") + ":Link/SWS Loan:140",
 		_("EMI Amount") + ":Currency:140",
 		_("Start Date") + ":Date:100",
 		_("Expiry Date") + ":Date:100",
@@ -54,30 +54,72 @@ def get_data(filters):
 			TIMESTAMPDIFF(MONTH, t5.payment_date, t4.expiry_date)+1,
 			t4.loan_amount, t5.principal_amount, t5.interest_amount, t5.principal_amount+t5.interest_amount,
 			t4.company, t4.cost_center, e.branch, e.department, e.division, e.section,
-			year(t5.payment_date), month(t5.payment_date)
+			year(t5.payment_date), month(t5.payment_date),
+			t5.start_date, t5.days
 		from  `tabSWS Loan` t4, `tabSWS Repayment Schedule` t5, `tabEmployee` e
-		where t4.docstatus < 2 %s
+		where t4.docstatus = 1
+		and t4.status not in ('Closed', 'Refinanced')
 		and t4.employee = e.employee
 		and t5.parent = t4.name
-	"""% conditions, filters)
-	# frappe.throw(str(data))
-		# and t2.reference_type != 'NULL'
+		%s
+	"""% conditions, filters, as_list=1)
+
+	as_on_date = filters.get("as_on_date")
+	for row in data:
+		# helper columns (t5.start_date, t5.days), not displayed
+		days = row.pop()
+		start_date = row.pop()
+		if as_on_date:
+			row[10] = get_interest_up_to(row[10], start_date, days, as_on_date)
+			row[11] = flt(row[9]) + row[10]
 	return data
 
-def get_conditions(filters):
-	conditions = ""
-	# if filters.get("month"):
-	month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
-		"Dec"].index(filters["month"]) + 1
-	filters["month"] = month
-	conditions += " and month(t5.payment_date) = %(month)s"
-	start_date = str(filters.get("fiscal_year"))+"-"+str(filters.get("month"))+"-01"
-	end_date = get_last_day(start_date)
-	conditions += f" and t5.payment_date between '{start_date}' and '{end_date}'"
+def get_interest_up_to(interest_amount, start_date, days, as_on_date):
+	"""Prorate the period's interest up to as_on_date (inclusive), using the
+	same daily-rate rounding as the loan closure calculation in SWS Loan."""
+	if not start_date or not cint(days):
+		return flt(interest_amount, 2)
+	elapsed_days = date_diff(as_on_date, start_date) + 1
+	elapsed_days = min(max(elapsed_days, 0), cint(days))
+	if elapsed_days == cint(days):
+		return flt(interest_amount, 2)
+	return flt(flt(flt(interest_amount, 2) / cint(days), 2) * elapsed_days, 2)
 
-	if filters.get("fiscal_year"): conditions += " and year(t5.payment_date) = %(fiscal_year)s"
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+def get_conditions(filters):
+	if not filters.get("fiscal_year"):
+		frappe.throw(_("Please select a Fiscal Year"))
+	if filters.get("month") not in MONTHS:
+		frappe.throw(_("Please select a Month"))
+
+	# fiscal years on this site are calendar years named by year, e.g. "2026"
+	year = cint(filters.get("fiscal_year"))
+	start_date = getdate("{0}-{1:02d}-01".format(year, MONTHS.index(filters.get("month")) + 1))
+	filters["from_date"] = start_date
+	filters["to_date"] = get_last_day(start_date)
+	conditions = " and t5.payment_date between %(from_date)s and %(to_date)s"
+
+	if filters.get("as_on_date"):
+		filters["as_on_date"] = getdate(filters.get("as_on_date"))
+
 	if filters.get("company"): conditions += " and t4.company = %(company)s"
 	if filters.get("employee"): conditions += " and t4.employee = %(employee)s"
-	if filters.get("cost_center"): conditions += " and exists(select 1 from `tabCost Center` cc where t4.cost_center = cc.name and (cc.parent_cost_center = '{0}' or cc.name = '{0}'))".format(filters.cost_center)
+	if filters.get("cost_center"): conditions += " and exists(select 1 from `tabCost Center` cc where t4.cost_center = cc.name and (cc.parent_cost_center = %(cost_center)s or cc.name = %(cost_center)s))"
+
+	# users without a full-access role only see loans of the employee linked to their login
+	if not can_view_all_loans():
+		filters["session_user"] = frappe.session.user
+		conditions += " and e.user_id = %(session_user)s"
 
 	return conditions, filters
+
+FULL_ACCESS_ROLES = {
+	"System Manager", "HR User", "HR Manager", "Accounts User", "Accounts Manager",
+	"SWS User", "SWS Member Secretary",
+}
+
+def can_view_all_loans():
+	if frappe.session.user == "Administrator":
+		return True
+	return bool(FULL_ACCESS_ROLES.intersection(frappe.get_roles()))

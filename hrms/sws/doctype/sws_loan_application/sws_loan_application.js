@@ -317,6 +317,31 @@ frappe.ui.form.on('SWS Loan Application', {
 	// 		}
 	// 	});
 	// },
+	loan_type: function(frm) {
+		frm.events.validate_repayment_term_years(frm);
+	},
+	repayment_term_years: function(frm) {
+		frm.events.validate_repayment_term_years(frm);
+	},
+	// Default the repayment term to the loan type's tenure when empty,
+	// and cap it at the tenure when the user enters a larger value.
+	validate_repayment_term_years: function(frm) {
+		if (frm.doc.docstatus !== 0 || !frm.doc.loan_type) return;
+
+		frappe.db.get_value("SWS Loan Type", frm.doc.loan_type, "tenure", (r) => {
+			const tenure = flt(r && r.tenure);
+			if (!tenure) return;
+
+			const entered = flt(frm.doc.repayment_term_years);
+			if (!entered) {
+				frm.set_value("repayment_term_years", String(tenure));
+			} else if (entered > tenure) {
+				frappe.msgprint(__("Repayment Term ({0} years) cannot exceed the tenure of {1} years for Loan Type {2}. It has been set to {1}.",
+					[entered, tenure, frm.doc.loan_type]));
+				frm.set_value("repayment_term_years", String(tenure));
+			}
+		});
+	},
 	recovery_start_date: function(frm) {
 		frappe.call({
 			method: "get_recovery_end_date",

@@ -10,7 +10,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": "Bhutan Development Bank LImited",
- "modified": "2026-12-11 11:13:30.611868",
+ "modified": "2026-12-24 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan Report",
@@ -24,22 +24,22 @@
    "role": "Administrator"
   },
   {
-   "role": "Employee"
-  },
-  {
    "role": "HR User"
   },
   {
    "role": "HR Manager"
   },
   {
-   "role": "Employee Self Service"
-  },
-  {
    "role": "Accounts Manager"
   },
   {
    "role": "SWS User"
+  },
+  {
+   "role": "Employee"
+  },
+  {
+   "role": "Employee Self Service"
   }
  ]
 }
