@@ -31,6 +31,12 @@ class EmployeeBenefits(Document):
 		self.set_total()
 		self.workflow_action()
 
+		# update encash tax amount
+		for d in self.items:
+			if d.benefit_type == "Leave Encashment( Resignation)":
+				d.tax_amount = self.get_tax_amount(d.amount, d.benefit_type)
+				d.net_amount = flt(d.amount) - flt(d.tax_amount)
+
 	def on_submit(self):
 		if self.purpose == "Separation":
 			self.update_employee()
@@ -68,7 +74,7 @@ class EmployeeBenefits(Document):
 		if frappe.db.get_value("Employee Benefit Type", benefit_type, "tax_applicable"):
 			tax_amount = get_salary_tax(amount)
 		else:
-			tax_amont = 0
+			tax_amount = 0
 		return tax_amount
  
 	def notify(self, recipients):
