@@ -12,6 +12,7 @@
   "default",
   "tenure",
   "interest_rate",
+  "loan_disbursement_account",
   "column_break_lsrwl",
   "penalty_rate",
   "penalty_account",
@@ -100,11 +101,18 @@
    "fieldname": "default",
    "fieldtype": "Check",
    "label": "Default"
+  },
+  {
+   "fieldname": "loan_disbursement_account",
+   "fieldtype": "Link",
+   "label": "Loan Disbursement Account",
+   "options": "Account",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-15 16:20:36.010043",
+ "modified": "2026-12-25 15:12:06.454632",
  "modified_by": "Administrator",
  "module": "SWS",
  "name": "SWS Loan Type",

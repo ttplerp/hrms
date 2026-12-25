@@ -21,7 +21,8 @@ class SWSLoanClosure(Document):
             self.payoff_amount = self.outstanding_principal + self.interest_amount
 
     def make_bank_entry(self):
-        default_payment_account = frappe.db.get_value("Company", self.company, "default_bank_account")
+        # default_payment_account = frappe.db.get_value("Company", self.company, "default_bank_account")
+        default_payment_account = frappe.db.get_value("SWS Loan Type", self.loan_type, "loan_disbursement_account")
         sws_loan_account = frappe.db.get_value("SWS Loan Type", frappe.db.get_value("SWS Loan", self.sws_loan_id, "loan_type"), "loan_account")
 
         if not default_payment_account:

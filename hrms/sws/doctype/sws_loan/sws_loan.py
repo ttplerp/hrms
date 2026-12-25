@@ -282,7 +282,8 @@ class SWSLoan(AccountsController):
 		return max(0, months)
 
 	def make_bank_entry(self):
-		default_payment_account = frappe.db.get_value("Company", self.company, "default_bank_account")
+    	# default_payment_account = frappe.db.get_value("Company", self.company, "default_bank_account")
+		default_payment_account = frappe.db.get_value("SWS Loan Type", self.loan_type, "loan_disbursement_account")
 		sws_loan_account = frappe.db.get_value("SWS Loan Type", self.loan_type, "loan_account")
 
 		if not default_payment_account:
