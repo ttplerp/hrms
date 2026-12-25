@@ -55,7 +55,7 @@ def get_data(filters):
 			t4.loan_amount, t5.principal_amount, t5.interest_amount, t5.principal_amount+t5.interest_amount,
 			t4.company, t4.cost_center, e.branch, e.department, e.division, e.section,
 			year(t5.payment_date), month(t5.payment_date),
-			t5.start_date, t5.days
+			t5.start_date, t5.days, t5.balance_amount, t4.old_loan_id, t4.salary_component
 		from  `tabSWS Loan` t4, `tabSWS Repayment Schedule` t5, `tabEmployee` e
 		where t4.docstatus = 1
 		and t4.status not in ('Closed', 'Refinanced')
@@ -64,15 +64,48 @@ def get_data(filters):
 		%s
 	"""% conditions, filters, as_list=1)
 
+	deducted = get_salary_deducted_loans(data, filters)
 	as_on_date = filters.get("as_on_date")
 	for row in data:
-		# helper columns (t5.start_date, t5.days), not displayed
+		# helper columns, not displayed
+		salary_component = row.pop()
+		old_loan_id = row.pop()
+		balance_amount = row.pop()
 		days = row.pop()
 		start_date = row.pop()
-		if as_on_date:
+
+		if (row[3], salary_component) in deducted or (old_loan_id and (old_loan_id, salary_component) in deducted):
+			# EMI recovered through salary: interest is paid and principal is the schedule's closing balance
+			row[9] = flt(balance_amount, 2)
+			row[10] = 0
+		elif as_on_date:
 			row[10] = get_interest_up_to(row[10], start_date, days, as_on_date)
-			row[11] = flt(row[9]) + row[10]
+		row[11] = flt(row[9]) + flt(row[10])
 	return data
+
+def get_salary_deducted_loans(data, filters):
+	"""Return {(reference_number, salary_component)} for SWS loan deductions on submitted
+	salary slips of the report month. reference_number holds the SWS Loan name, or the
+	old loan account number (SWS Loan.old_loan_id) for migrated loans."""
+	references = set()
+	for row in data:
+		references.add(row[3])
+		if row[-2]:
+			references.add(row[-2])
+	if not references:
+		return set()
+
+	return set(frappe.db.sql("""
+		select sd.reference_number, sd.salary_component
+		from `tabSalary Slip` ss, `tabSalary Detail` sd
+		where sd.parent = ss.name
+		and sd.parenttype = 'Salary Slip'
+		and sd.parentfield = 'deductions'
+		and ss.docstatus = 1
+		and ss.start_date <= %(to_date)s and ss.end_date >= %(from_date)s
+		and sd.reference_number in %(references)s
+		and sd.amount > 0
+	""", {"from_date": filters["from_date"], "to_date": filters["to_date"], "references": tuple(references)}))
 
 def get_interest_up_to(interest_amount, start_date, days, as_on_date):
 	"""Prorate the period's interest up to as_on_date (inclusive), using the
