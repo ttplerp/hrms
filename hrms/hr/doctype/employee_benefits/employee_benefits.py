@@ -24,6 +24,12 @@ class EmployeeBenefits(Document):
 		if not self.employee_separation_id  and not self.employee_transfer_id and self.purpose != "Upgradation":
 			frappe.throw("This document should be created through either Employee Separation or Employee Transfer")
 		'''
+		# update encash tax amount
+		for d in self.items:
+			if d.benefit_type == "Leave Encashment( Resignation)":
+				d.tax_amount = self.get_tax_amount(d.amount, d.benefit_type)
+				d.net_amount = flt(d.amount) - flt(d.tax_amount)
+		
 		self.validate_gratuity()
 		self.check_duplicates()
 		self.validate_benefits()
@@ -31,11 +37,6 @@ class EmployeeBenefits(Document):
 		self.set_total()
 		self.workflow_action()
 
-		# update encash tax amount
-		for d in self.items:
-			if d.benefit_type == "Leave Encashment( Resignation)":
-				d.tax_amount = self.get_tax_amount(d.amount, d.benefit_type)
-				d.net_amount = flt(d.amount) - flt(d.tax_amount)
 
 	def on_submit(self):
 		if self.purpose == "Separation":
